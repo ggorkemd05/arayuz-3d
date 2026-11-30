@@ -103,7 +103,9 @@ const BCOL={duvar:0x8a9098,aciklik:0xb4b9c0,revak:0x7d838b,merdiven:0xe0a325,cat
 const BLEV={BK:'Zemin (Bodrum)',GK:'Ara / Giriş kat',"1K":'1. kat',"2K":'2. kat',CATI:'Çatı'};
 
 const stage=document.getElementById('stage');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true});}
+catch(err){document.getElementById('load').textContent='Bu tarayıcı 3D (WebGL) desteklemiyor. Chrome ya da Safari ile açmayı deneyin.';throw err;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setClearColor(0xf4f3f0);
 renderer.localClippingEnabled=true;
