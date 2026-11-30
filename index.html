@@ -145,7 +145,19 @@ function addParasite(D){
   const edgeMat=new THREE.LineBasicMaterial({color:0x2a2c30,transparent:true,opacity:0.6});
   const ov={Paslanmaz_Halat_Ag_Webnet:{c:0x3a3d42,a:0.35},Delikli_Panel_Yuvarlak:{c:0x6a6c70,a:0.6},Glass_Basic_01:{c:0xa1adba,a:0.28},yok:{c:0xd8d4cc,a:1}};
   const mats={};
+  const TEX={Paslanmaz_Halat_Ag_Webnet:'tex/webnet.png',Delikli_Panel_Yuvarlak:'tex/delikli.png',Marble_20_1K:'tex/mermer.jpg'};
+  const loader=new THREE.TextureLoader();const aniso=renderer.capabilities.getMaxAnisotropy();
+  for(const key in (D.uv||{})){
+    const [lay,mn]=key.split('|');const u=D.uv[key];if(!TEX[mn]) continue;
+    const t=loader.load(TEX[mn]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;
+    const cut=mn!=='Marble_20_1K';
+    const mat=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,transparent:cut,alphaTest:cut?0.05:0,depthWrite:!cut});
+    if(mn==='Paslanmaz_Halat_Ag_Webnet') mat.color=new THREE.Color(0xd8dade);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(u.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u.uv,2));g.computeVertexNormals();
+    (groups.p[lay]=groups.p[lay]||new THREE.Group()).add(new THREE.Mesh(g,mat));
+  }
   for(const key in D.tris){
+    if(D.uv&&D.uv[key]) continue;
     const [lay,mn]=key.split('|');const m=D.mats[mn]||{rgb:[216,212,204],a:1};const o=ov[mn];
     const col=o?o.c:new THREE.Color(m.rgb[0]/255,m.rgb[1]/255,m.rgb[2]/255);const a=o?o.a:(m.a??1);
     const mat=new THREE.MeshLambertMaterial({color:col,transparent:a<1,opacity:a,side:THREE.DoubleSide,depthWrite:a>=0.6});
@@ -194,7 +206,7 @@ function project(list,checkCut){const r=stage.getBoundingClientRect();
   for(const o of list){tmp.copy(o.v).project(camera);const vis=showLabels&&(!o.tag||o.tag==='L'||(groups.p[o.tag]&&groups.p[o.tag].visible))&&tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05&&(!checkCut||o.v.z<=clipZ.constant+0.3);
     o.el.style.display=vis?'':'none'; if(vis){o.el.style.left=((tmp.x+1)/2*r.width)+'px';o.el.style.top=((1-tmp.y)/2*r.height)+'px';}}}
 function loop(){controls.update();renderer.render(scene,camera);project(labelEls,true);project(pinEls,true);requestAnimationFrame(loop);}
-Promise.all([fetch('building.json').then(r=>r.json()),fetch('parasite.json').then(r=>r.json())]).then(([b,p])=>{
+Promise.all([fetch('building.json').then(r=>r.json()),fetch('parasite.json').then(r=>r.json()),fetch('uv.json').then(r=>r.json()).catch(()=>({}))]).then(([b,p,u])=>{p.uv=u;
   addBuilding(b);addParasite(p);document.getElementById('load').remove();resize();setView('Teras bakışı');loop();
 }).catch(err=>{document.getElementById('load').textContent='Model dosyaları yüklenemedi: '+err.message;});
 resize();
