@@ -143,9 +143,9 @@ function addBuilding(data){
 }
 function addParasite(D){
   const edgeMat=new THREE.LineBasicMaterial({color:0x2a2c30,transparent:true,opacity:0.6});
-  const ov={Paslanmaz_Halat_Ag_Webnet:{c:0x3a3d42,a:0.35},Delikli_Panel_Yuvarlak:{c:0x6a6c70,a:0.6},Glass_Basic_01:{c:0xa1adba,a:0.28},yok:{c:0xd8d4cc,a:1}};
+  const ov={Paslanmaz_Halat_Ag_Webnet:{c:0x3a3d42,a:0.35},Delikli_Panel_Yuvarlak:{c:0x6a6c70,a:0.6},Glass_Basic_01:{c:0xa1adba,a:0.28},yok:{c:0xd8d4cc,a:1},Beyaz:{c:0xffffff,a:1}};
   const mats={};
-  const TEX={Paslanmaz_Halat_Ag_Webnet:'tex/webnet.png',Delikli_Panel_Yuvarlak:'tex/delikli.png',Marble_20_1K:'tex/mermer.jpg'};
+  const TEX={Paslanmaz_Halat_Ag_Webnet:'tex/webnet.png',Delikli_Panel_Yuvarlak:'tex/delikli.png',};
   const loader=new THREE.TextureLoader();const aniso=renderer.capabilities.getMaxAnisotropy();
   for(const key in (D.uv||{})){
     const [lay,mn]=key.split('|');const u=D.uv[key];if(!TEX[mn]) continue;
